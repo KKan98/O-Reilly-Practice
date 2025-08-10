@@ -1,4 +1,6 @@
-﻿#region Indices (^) and Ranges (..x)
+﻿#region Chapter 2
+
+#region Indices (^) and Ranges (..x)
 /*
 //var vowels = new[] { 'a', 'e', 'i', 'o', 'u' };
 //var lastVowel = vowels[^1];
@@ -366,7 +368,570 @@ Console.WriteLine(ref3);
 #endregion
 
 #region ref modifier
+/*
+int x = 8;
+Foo(ref x);
+Console.WriteLine(x); // x equals 9
+void Foo(ref int foo)
+{
+    foo = foo + 1;
+    Console.WriteLine(foo);
+}
+
+// ref directly changes x parameter when Foo method changes the value. Without ref x would equal 8.
 
 
+string a = "Penn";
+string b = "Teller";
+Console.WriteLine($"{a} {b}");
+Swap(ref a, ref b);
+Console.WriteLine($"{a} {b}");
+
+void Swap(ref string a, ref string b)
+{
+    string temp = a;
+    a = b; 
+    b = temp; //swap via deconstruction would look like (a, b) = (b, a);
+}
+*/
+#endregion
+
+#region out modifier
+/*
+string a, b;
+Split("Clay Van Doren",out a,out b); // we can inline variable declaration with "out" parameter -> Split("Clay Van Doren", out string a, out string b);
+Console.WriteLine($"{a}, {b}");
+Split("Lavinia Von Valancius", out a, out _);
+Console.WriteLine($"{a}, {b}"); // b is still Van Doren, beacuse we discarded b value by "out _" (underscore) symbol.
+
+void Split(string fullName, out string firstName, out string lastName)
+{
+    int i = fullName.IndexOf(' ');
+    firstName = fullName.Substring(0, i);
+    lastName = fullName.Substring(i + 1);
+}
+*/
+#endregion
+
+#region  in modifier
+/*
+int readonlyArgument = 44;
+InArgExample(readonlyArgument);
+Console.WriteLine(readonlyArgument);     // value is still 44
+
+void InArgExample(in int number)
+{
+    // Uncomment the following line to see error CS8331
+    //number = 19;
+}
+*/
+#endregion
+
+#region params modifier
+/*
+int total = Sum(1, 2, 3, 4);
+
+Console.WriteLine(total);
+
+int Sum(params int[] ints)
+{
+    int sum = 0;
+    for (int i = 0; i < ints.Length; i++)
+    {
+        sum += ints[i];
+    }
+    return sum;
+}
+*/
+#endregion
+
+#region Optional parameters
+/*
+Foo();
+void Foo(int x = 23)
+{
+    Console.WriteLine(x);
+}
+*/
+#endregion
+
+#region Named arguments
+/*
+Foo(x: 1, y: 2);
+Foo(y:1, x:2);
+
+int a = 0;
+Foo(y: ++a, x: --a); //a++ is evaluated first, don't do this!
+Foo(1, y:100);
+//Foo(y:100,1); // if you mix positional + named, then they must come in the correct position.
+void Foo(int x, int y)
+{
+    Console.WriteLine(x + ", " + y);
+}
+*/
+#endregion
+
+#region Ref Locals and Returns
+/*
+int[] numbers = new[] { 0, 1, 2, 3, 4 };
+ref int refInt = ref numbers[2];
+
+refInt *= 10;
+
+Console.WriteLine(refInt);
+Console.WriteLine(numbers[2]);
+
+Example.Main();
+
+public class Example
+{ 
+    static string x = "Old Value";
+    static ref string GetX() => ref x; // this method returns a ref
+
+     public static void Main()
+     { 
+        string xRef =  GetX();
+        xRef = "New Value";
+        Console.WriteLine(x);
+        ref string xRef2 = ref GetX();
+        xRef2 = "New Value";
+        Console.WriteLine(x);
+     }
+
+     public static ref string Prop => ref x; //No "set" but implicitly writable
+     public static ref readonly string Prop2 => ref x; //Prevents modification by while still enabling performance gain of returning by reference.
+
+}
+*/
+#endregion
+
+#region Null operators
+
+/*
+string iAmNull = null;
+string iAmNotNull = "ble";
+string isItNull = iAmNull ?? "nothing";
+Console.WriteLine(isItNull);
+
+iAmNull ??= iAmNotNull;
+Console.WriteLine(iAmNull);
+iAmNull ??= "ddd";
+Console.WriteLine(iAmNull);
+
+System.Text.StringBuilder sb = null;
+string s = sb?.ToString();
+Console.WriteLine(s);
+*/
+
+#endregion
+
+#region Expression Statements
+/*
+using System.Text;
+
+//531,532,533 are declaration statements
+int x,y;
+string s;
+StringBuilder sb;
+
+x = 1 + 2; // assignment expression
+x++; //increment expression
+x--; //decrement expression
+x = Math.Max(x, 5); //assignment expression
+Console.WriteLine(x); //Method call expression
+sb = new StringBuilder(); //assignment expression
+new StringBuilder(); //object instantiation expression
+*/
+
+#endregion
+
+#region Switch statements
+/*
+using System.Linq.Expressions;
+
+int x = 1;
+int cardNumber = 12;
+string suite = "heart";
+IdentifyType(x);
+void IdentifyType(object unknownType)
+{
+    switch (unknownType)
+    {
+        case int:
+            Console.WriteLine("I am a number");
+            break;
+        case string:
+            Console.WriteLine("I am a string");
+            break;
+        case bool:
+            Console.WriteLine("I am either 0 or 1");
+            break;
+        //case double:
+        //    goto case int; Spodziewałbym się, że zadziała
+    }
+}
+
+string cardName = cardNumber switch
+{
+    12 => "Queen",
+    13 => "King",
+    14 => "Ace",
+    _ => "Pip card" // equivalent to default
+};
+
+Console.WriteLine(cardName);
+
+string specificCardName = (cardNumber, suite) switch
+{
+    (12, "spades") => "Queen of spades",
+    (12, "heart") => "Queen of hearts",
+    _ => "No card"
+};
+Console.WriteLine(specificCardName);
+*/
+#endregion
+
+#region Iteration Statements
+/*
+for(int i = 0,  prevFib = 1, curFib = 1; i<10; i++)
+{
+    Console.WriteLine(prevFib);
+    int newFib = prevFib + curFib;
+    prevFib = curFib; curFib = newFib;
+}
+*/
+#endregion
+
+#region Jump Statements
+/*
+//break
+int x = 0;
+while (true)
+{
+    if (x++ > 5)
+    {
+        Console.WriteLine("x osiagnal wiecej niz 5");
+        break;
+    }
+    Console.WriteLine(x);
+}
+
+//continue
+for (int i = 0; i < 10; i++)
+{
+    if (i % 2 == 0)
+    {
+        continue;
+    }
+    Console.WriteLine($"Parzysta {i}");
+}
+
+//goto
+int z = 1;
+startLoop:
+if (z <= 5)
+{
+    Console.WriteLine(z + " ");
+    z++;
+    goto startLoop;
+}
+
+//return
+Console.WriteLine(AsPercentage(32));
+decimal AsPercentage(decimal d)
+{
+    decimal percentage = d * 100m;
+    return percentage;
+}
+
+//throw
+int? w = null;
+if (w == null)
+{
+    throw new ArgumentNullException();
+}
+*/
+#endregion
+
+#endregion
+
+#region Chapter 3
+
+#region MyRegion
+
+
+
+#endregion
+
+#endregion
+
+#region Prepare for interviews
+
+#region Async/Await, Task vs Thread
+/*
+new Thread(Go).Start();
+Go();
+void Go()
+{
+    for (int cycles = 0; cycles < 5; cycles++)
+    {
+        Console.WriteLine(cycles);
+    }
+}
+
+bool done = false;
+new Thread(GoShareData).Start();
+GoShareData();
+void GoShareData()
+{
+    if (!done)
+    {
+        done = true;
+        Console.WriteLine(done); //displayed only once even though called method is called in both threads. Threads share data.
+    }
+}
+
+//This ilustrates the lack of safety for threads sharing data. If not careful, we can work and change the data with one thread, while the other one works on the unchanged value.
+//There is an option to lock() {...} for a thread safety, but this is unadvised
+//Best to AVOID SHARE STATE
+
+//Passing data to a Thread
+Thread t = new Thread(() => Print("Hello from t!"));
+t.Start();
+
+//Accepts many number of arguments
+Thread t2 = new Thread(() =>
+{
+    Print("Hi from t2, im first");
+    Print("Hi from t2, im second");
+});
+t2.Start();
+void Print(string message)
+{ Console.WriteLine(message); }
+//Threads start method also accepts the value. It works, because Threads constructor is overloaded to accept either of two delegates: ThreadStart or ParameterizedThreadStart
+Thread t3 = new Thread(PrintObject);
+t3.Start("I am added from Start!");
+
+
+void PrintObject(object messageObj)
+{
+    string message = messageObj.ToString();
+    Console.WriteLine(message);
+}
+
+//You need an exception handler (try/catch/finally) on all thread entry methods!
+//new Thread(GoWithExceptionHandler).Start();
+
+//void GoWithExceptionHandler()
+//{
+//    try
+//    {
+//        for (int cycles = 0; cycles < 5; cycles++)
+//        {
+//            Console.WriteLine(cycles);
+//        }
+
+//        throw null;
+//    }
+//    catch (Exception e)
+//    {
+//        Console.WriteLine("I caught the exception: " + e);
+//        throw;
+//    }
+
+//}
+*/
+#endregion
+
+#endregion
+
+#region LeetCode
+
+#region Two Sum
+/*
+//Given an array of integers 'nums' and an integer 'target', return indices of the two numbers such that they add up to 'target'.
+//Assume each input would have exactly one solution, and you may not use the same element twice
+
+int[] nums = [2, 7, 11, 15];
+int target = 9;
+bool found = false;
+TwoSum(nums, target);
+
+int[] TwoSum(int[] nums, int target)
+{
+    var dictionary = new Dictionary<int, int>();
+
+    for (int i = 0; i < nums.Length; i++)
+    {
+        var complement = target - nums[i];
+        if (dictionary.ContainsKey(complement))
+        {
+            Console.WriteLine("The solution is: [" + dictionary[complement] + "]" + "[" + i + "]");
+        }
+        dictionary[nums[i]] = i;
+    }
+
+    return dictionary.Values.ToArray();
+}
+
+//two loops mean this is O(n^2) complexity, lets try to optimize
+
+var dictionary = new Dictionary<int, int>();
+
+for (int i = 0; i < nums.Length; i++)
+{
+    var complement = target - nums[i];
+    if (dictionary.ContainsKey(complement))
+    {
+        Console.WriteLine("The solution is: [" + dictionary[complement] + "]" + "[" + i + "]");
+    }
+    dictionary[nums[i]] = i;
+}
+
+//this is optimized approach, very nice, didnt think about it
+*/
+#endregion
+
+#region Palindrome Number
+/*
+//Given an integer x, return true if x is a palindrome, and false otherwise.
+
+using System.Runtime.InteropServices.JavaScript;
+
+int testcase1 = 12344321;
+IsPalindrome(testcase1);
+bool IsPalindrome(int x)
+{
+    var xString = x.ToString();
+    var array = new String[xString.Length];
+
+    for (int i = 0, j = xString.Length - 1; i < xString.Length; i++, j--) //two variables in for loop make it easy, additionally we use string being an array
+    {
+        if (xString[i] != xString[j])
+        {
+            return false;
+        }
+    }
+
+    Console.WriteLine("It is a palindrome!");
+    return true;
+}
+*/
+#endregion
+
+#region Roman to Integer
+//convert Roman to Integer
+/*
+var roman = "MCMXCIV";
+RomanToInt(roman);
+int RomanToInt(string roman)
+{
+    var intResult = 0;
+    var dictionary = new Dictionary<char, int>
+    {
+        { 'I', 1 },
+        { 'V', 5 },
+        { 'X', 10 },
+        { 'L', 50 },
+        { 'C', 100 },
+        { 'D', 500 },
+        { 'M', 1000 }
+    };
+
+    //var allowedSets = new Dictionary<string, int>
+    //{
+    //    { "IV", 4 },
+    //    { "IX", 9 },
+    //    { "XL", 40 },
+    //    { "XC", 90 },
+    //    { "CD", 400 },
+    //    { "CM", 900 }
+    //};
+
+    var hashSet = new HashSet<(char, char)>
+    {
+        ('I','V'),
+        ('I','X'),
+        ('X','L'),
+        ('X','C'),
+        ('C','D'),
+        ('C','M')
+    };
+
+
+    for (int i = 0; i < roman.Length; i++)
+    {
+        //if (i != roman.Length - 1 && allowedSets.TryGetValue(string.Concat(roman[i], roman[i + 1]), out int value))
+        //{
+        //    intResult += value;
+        //    i++;
+        //}
+        if (i != roman.Length -1 && hashSet.Contains((roman[i], roman[i+1])))
+        {
+            intResult += dictionary[roman[i + 1]] - dictionary[roman[i]];
+            i++;
+        }
+        else
+        {
+            intResult += dictionary[roman[i]];
+        }
+        
+    }
+
+    Console.WriteLine("Converted value equals: " + intResult);
+    return intResult;
+}
+*/
+#endregion
+
+#region Longest Common Prefix
+
+//Write a function to find the longest common prefix string amongst an array of strings.
+//If there is no common prefix, return an empty string "".
+
+string[] strs = ["reflower", "flow", "flight"];
+LongestCommonPrefix(strs);
+
+string LongestCommonPrefix(string[] strs)
+{
+
+    string commonPrefix = "";
+    if (strs.Length == 1)
+    {
+        return strs[0];
+    }
+    for (int i = 0; i < strs.Length - 1; i++)
+    {
+        for (int j = 0; j < strs[0].Length; j++)
+        {
+            if (i != 0 && commonPrefix != "")
+            {
+                while (strs[i + 1].StartsWith(commonPrefix) != true)
+                {
+                    commonPrefix = commonPrefix.Remove(commonPrefix.Length - 1);
+                }
+
+                break;
+
+            }
+
+            if(j < strs[i].Length && j < strs[i + 1].Length && strs[i][j] == strs[i + 1][j])
+            {
+                commonPrefix += strs[i][j];
+            }
+            else
+            {
+                break;
+            }
+
+
+        }
+    }
+
+    Console.WriteLine(commonPrefix);
+    return commonPrefix;
+}
+
+#endregion
 
 #endregion
