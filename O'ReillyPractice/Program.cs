@@ -885,7 +885,7 @@ int RomanToInt(string roman)
 #endregion
 
 #region Longest Common Prefix
-
+/*
 //Write a function to find the longest common prefix string amongst an array of strings.
 //If there is no common prefix, return an empty string "".
 
@@ -931,7 +931,1612 @@ string LongestCommonPrefix(string[] strs)
     Console.WriteLine(commonPrefix);
     return commonPrefix;
 }
-
+*/
 #endregion
 
+#region Valid Parentheses
+/*
+//Given a string s containing just the characters '(', ')', '{', '}', '[' and ']', determine if the input string is valid.
+//An input string is valid if:
+//1. Open brackets must be closed by the same type of brackets.
+//2. Open brackets must be closed in the correct order.
+//3. Every close bracket has a corresponding open bracket of the same type.
+string s = "{{{[[[()[][][]]]]}}}";
+IsValid(s);
+
+bool IsValid(string s)
+{
+    if (s.Length % 2 != 0)
+    {
+        return false;
+    }
+
+    var parenthesesChar = new HashSet<(char, char)>
+    {
+        ('(',')'),
+        ('{','}'),
+        ('[',']')
+    };
+
+    var openingBrackets = new HashSet<char>
+    {
+        ('('),
+        ('{'),
+        ('[')
+    };
+
+    var stack = new Stack<char>();
+
+    for (int i = 0; i < s.Length; i ++)
+    {
+        if (openingBrackets.Contains(s[i]))
+        {
+            stack.Push(s[i]);
+        }
+        else
+        {
+            if (stack.Count == 0) return false;
+            var x = stack.Pop();
+            if (!parenthesesChar.Contains((x, s[i])))
+            {
+                Console.WriteLine("False!");
+                return false;
+            }
+        }
+    }
+
+    if (stack.Count != 0)
+    {
+        Console.WriteLine("False!");
+        return false;
+    }
+    Console.WriteLine("True!");
+    return true;
+}
+*/
+#endregion
+
+#region Merge Two Sorted Lists
+/*
+//You are given the heads of two sorted linked lists list1 and list2.
+//Merge the two lists into one sorted list. The list should be made by splicing together the nodes of the first two lists.
+//Return the head of the merged linked list.
+
+var node1 = new ListNode(4);
+var node2 = new ListNode(2, node1);
+var node3 = new ListNode(1, node2);
+
+var node4 = new ListNode(4);
+var node5 = new ListNode(3, node4);
+var node6 = new ListNode(1, node5);
+
+MergeTwoLists(node6, node3);
+
+ListNode MergeTwoLists(ListNode list1, ListNode list2)
+{
+    ListNode head = new ListNode();
+    var current = head;
+    //praca z referencją do obiektu, head to nasz start na dummy data, ponieważ nie wiemy, który node to początek. Current się zmienia, zmieniając również swoją referencję, head jednak wciąż zostaje w położeniu startowym.
+    //działa to, ponieważ head i current od początku mają wspólną referencję.
+
+    while (list1 != null && list2 != null)
+    {
+        if (list1.val < list2.val)
+        {
+            current.next = list1;
+            list1 = list1.next;
+        }
+        else
+        {
+            current.next = list2;
+            list2 = list2.next;                 
+        }
+        current = current.next;
+    }
+
+    current.next = list1 ?? list2;
+    return head.next;
+}
+
+
+public class ListNode
+{
+    public int val;
+    public ListNode next;
+    public ListNode(int val = 0, ListNode next = null)
+    {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+*/
+#endregion
+
+#region Remove Duplicates from Sorted Array
+/*
+//Given an integer array nums sorted in non-decreasing order, remove the duplicates in-place such that each unique element appears only once. The relative order of the elements should be kept the same. Then return the number of unique elements in nums.
+//Consider the number of unique elements of nums to be k, to get accepted, you need to do the following things:
+//Change the array nums such that the first k elements of nums contain the unique elements in the order they were present in nums initially. The remaining elements of nums are not important as well as the size of nums.
+//Return k.
+
+int[] nums = [0, 0, 1, 1, 1, 2, 2, 3, 3, 4];
+RemoveDuplicates(nums);
+
+
+int RemoveDuplicates(int[] nums)
+{
+    int j = 0;
+    for (int i = 1; i < nums.Length; i++)
+    {
+        if (nums[i] != nums[j])
+        {
+            j++;
+            nums[j] = nums[i];
+        }
+    }
+
+    return j + 1;
+}
+*/
+#endregion
+
+#region Remove Element
+/*
+//Given an integer array nums and an integer val, remove all occurrences of val in nums in-place. The order of the elements may be changed. Then return the number of elements in nums which are not equal to val.
+//Consider the number of elements in nums which are not equal to val be k, to get accepted, you need to do the following things:
+
+//- Change the array nums such that the first k elements of nums contain the elements which are not equal to val. The remaining elements of nums are not important as well as the size of nums.
+//- Return k.
+
+int[] nums = [0, 1, 2, 2, 3, 0, 4, 2];
+int val = 2;
+RemoveElement(nums, val);
+
+int RemoveElement(int[] nums, int val)
+{
+    int j = 0;
+    for (int i = nums.Length - 1; j <= i;)
+    {
+        if (nums[i] == val)
+        {
+            i--;
+            continue;
+        }
+
+        if (nums[j] == val)
+        {
+            nums[j] = nums[i];
+            i--;
+        }
+        j++;
+    }
+
+    return j;
+}
+*/
+#endregion
+
+#region Find the Index of the First Occurrence in a String
+/*
+string haystack = "abxabcabcaby", needle = "abcaby";
+StrStr(haystack, needle);
+int StrStr(string haystack, string needle)
+{
+    #region Solution 1 with build-in method
+
+    //try
+    // //{
+    // //    return haystack.IndexOf(needle); //Just use IndexOf
+    // //}
+    // //catch (Exception e)
+    // //{
+    // //    return -1;
+    // //}
+
+    #endregion
+
+    #region Solution 2, my implementation of brute force
+
+    //if (needle.Length > haystack.Length)
+    //{
+    //    return -1;
+    //}
+    //for (int i = 0; i < haystack.Length; i++)
+    //{
+    //    if (haystack[i] == needle[0])
+    //    {
+    //        if (needle.Length == 1)
+    //        {
+    //            return i;
+    //        }
+    //        for (int j = 1; j < needle.Length; j++)
+    //        {
+    //            if (haystack.Length > i+j && needle[j] == haystack[i+j])
+    //            {
+    //                if (j == needle.Length - 1)
+    //                {
+    //                    return i;
+    //                }
+    //            }
+    //            else
+    //            {
+    //                break;
+    //            }
+    //        }
+    //    }
+    //}
+    //return -1;
+
+    #endregion
+
+    #region Soluton 3, Largest Prefix Suffix (LSP) + Knuth-Morrisa-Pratta (KPM) algorithm
+
+    var lsp = Lsp(needle);
+    for (int i = 0, j = 0; i < haystack.Length;)
+    {
+        if (haystack[i] == needle[j])
+        {
+            i++;
+            j++;
+        }
+        else if (j > 0)
+        {
+            j = lsp[j - 1];
+        }
+        else
+        {
+            i++;
+        }
+
+        if (j == needle.Length)
+        {
+            return i - j;
+        }
+    }
+
+    #endregion
+
+    return -1;
+}
+
+int[] Lsp(string needle)
+{
+    int[] lsp = new int[needle.Length];
+
+    for (int len = 0, i = 1; i < needle.Length;)
+    {
+        if (needle[i] == needle[len])
+        {
+            len++;
+            lsp[i] = len;
+            i++;
+        }
+        else if(len > 0)
+        {
+            len = lsp[len - 1];
+        }
+        else
+        {
+            i++;
+        }
+    }
+
+    return lsp;
+}
+*/
+#endregion
+
+#region Search Insert Postition
+/*
+//Given a sorted array of distinct integers and a target value, return the index if the target is found. If not, return the index where it would be if it were inserted in order.
+
+//You must write an algorithm with O(log n) runtime complexity.
+
+int[] nums = [1,3,5,6];
+int target = 4;
+SearchInsert(nums, target);
+int SearchInsert(int[] nums, int target)
+{
+    //easy brute force
+    if (nums.Contains(target))
+    {
+        return Array.IndexOf(nums,target);
+    }
+
+
+    int i = 0;
+    while (i < nums.Length && nums[i] < target)
+    {
+        i++;
+    }
+
+    return i;
+    //Binary Search
+    int left = 0;
+    int right = nums.Length - 1;
+    while (left <= right)
+    {
+        int mid = (left + right) / 2;
+        if (target > nums[mid])
+        {
+            left = mid + 1;
+        }
+        else if (target < nums[mid])
+        {
+            right = mid - 1;
+        }
+        else
+        {
+            return mid;
+        }
+    }
+
+    return left;
+}
+*/
+#endregion
+
+#region Length of Last Word
+/*
+//Given a string s consisting of words and spaces, return the length of the last word in the string.
+
+//A word is a maximal substring consisting of non-space characters only.
+
+string s = "a";
+LengthOfLastWord(s);
+int LengthOfLastWord(string s)
+{
+    string lastWord = String.Empty;
+    for (int i = s.Length - 1; i >= 0; i--)
+    {
+        while (i >= 0 && !string.IsNullOrWhiteSpace(s[i].ToString()))
+        {
+            lastWord += s[i];
+            i--;
+        }
+
+        if (lastWord != string.Empty)
+        {
+            return lastWord.Length;
+        }
+    }
+
+    return 0;
+}
+*/
+#endregion
+
+#region Plus One
+/*
+//You are given a large integer represented as an integer array digits, where each digits[i] is the ith digit of the integer. The digits are ordered from most significant to least significant in left-to-right order. The large integer does not contain any leading 0's.
+//Increment the large integer by one and return the resulting array of digits.You are given a large integer represented as an integer array digits, where each digits[i] is the ith digit of the integer. The digits are ordered from most significant to least significant in left-to-right order. The large integer does not contain any leading 0's.
+
+//Increment the large integer by one and return the resulting array of digits.
+
+int[] digits = [2,9,9,9];
+PlusOne(digits);
+
+int[] PlusOne(int[] digits)
+{
+    int i = digits.Length - 1;
+    if (digits[i] != 9)
+    {
+        digits[i] += 1;
+        return digits;
+    }
+
+    int z = digits.Length -1;
+    while (z > -1 && digits[z] == 9)
+    {
+        digits[z] = 0;
+        if (z == 0)
+        {
+            digits[z] = 1;
+            int[] biggerDigits = new int[digits.Length + 1];
+            //Array.Copy(digits, 0, biggerDigits, 1, digits.Length); look at this puppy, array copy jak ci się nie chce robić petli
+            for (int k = 0; k < digits.Length; k++)
+            {
+                biggerDigits[k] = digits[k];
+            }
+            return biggerDigits;
+        }
+        z--;
+    }
+
+    digits[z] += 1;
+
+    return digits;
+}
+*/
+#endregion
+
+#region Add Binary
+/*
+//Given two binary strings a and b, return their sum as a binary string
+using System.Numerics;
+using System.Text;
+
+string a = "1010";
+string b = "1011";
+AddBinary(a, b);
+
+string AddBinary(string a, string b)
+{
+    //Brute Force
+    BigInteger aValue = 0;
+    BigInteger bValue = 0;
+    BigInteger aBinaryValue = 1;
+    BigInteger bBinaryValue = 1;
+    int i = a.Length -1;
+    while (i >= 0)
+    {
+        if (a[i] == '1')
+        {
+            aValue += aBinaryValue;
+        }
+        aBinaryValue *= 2;
+        i--;
+    }
+
+    int j = b.Length - 1;
+    while (j >= 0)
+    {
+        if (b[j] == '1')
+        {
+            bValue += bBinaryValue;
+        }
+        bBinaryValue *= 2;
+        j--;
+    }
+    var sum = aValue + bValue;
+    if (sum == 0)
+    {
+        return "0";
+    }
+
+    string result = String.Empty;
+
+    while (sum > 0)
+    {
+        result = (sum % 2) + result;
+        sum /= 2;
+    }
+
+    return result;
+
+    //Binary addition
+    StringBuilder result = new StringBuilder();
+    int i = a.Length - 1;
+    int j = b.Length - 1;
+    int carry = 0;
+    int sum;
+
+    while (i >= 0 || j >= 0 || carry > 0)
+    {
+        sum = carry;
+        if (i >= 0 && a[i] == '1')
+        {
+            sum++;
+        }
+
+        if (j >= 0 && b[j] == '1')
+        {
+            sum++;
+        }
+
+        result.Insert(0, (sum % 2).ToString());
+        carry /= 2;
+        if (sum > 1)
+        {
+            carry++;
+        }
+        i--;
+        j--;
+    }
+    return result.ToString();
+}
+    */
+#endregion
+
+#region Sqrt(x)
+/*
+int x = 8;
+MySqrt(x);
+
+//Given a non-negative integer x, return the square root of x rounded down to the nearest integer. The returned integer should be non-negative as well.
+//You must not use any built-in exponent function or operator.
+
+int MySqrt(int x)
+{
+//Brute Force
+//long i = 1;
+//while (i*i <= x)
+//{
+//    i++;
+//}
+
+//return (int)(i - 1);
+
+//Binary Search
+if (x < 2)
+{
+    return x;
+}
+int l = 0;
+int r = x;
+while (l <= r)
+{
+    var mid = (l + r) / 2;
+
+    if (mid < x / mid)
+    {
+        l = mid + 1;
+    }
+    else if (mid > x / mid)
+    {
+        r = mid - 1;
+    }
+    else
+    {
+        return mid;
+    }
+}
+
+return r;
+
+}
+*/
+#endregion
+
+#region Climbing Stairs
+/*
+//You are climbing a staircase. It takes n steps to reach the top.
+
+//Each time you can either climb 1 or 2 steps. In how many distinct ways can you climb to the top?
+
+int n = 6;
+int prev = 2;
+int prev2 = 1;
+int total = 0;
+ClimbStairs(n);
+NaiveRecursive(n);
+
+int ClimbStairs(int n)
+{
+    //Fibonacci sequence
+    if (n == 1) return prev2;
+    if (n == 2) return prev;
+    int i = 3;
+    while (i <= n)
+    {
+        total = prev + prev2;
+        prev2 = prev;
+        prev = total;
+        i++;
+    }
+
+    return total;
+}
+
+int NaiveRecursive(int n)
+{
+    if (n == 1) return prev2;
+    if (n == 2) return prev;
+    return NaiveRecursive(n - 1) + NaiveRecursive(n - 2);
+}
+*/
+#endregion
+
+#region Simplify Path
+/*
+//You are given an absolute path for a Unix-style file system, which always begins with a slash '/'. Your task is to transform this absolute path into its simplified canonical path.
+
+using System.Collections;
+using System.Text;
+
+string path = "/a/./b/../../c/";
+SimplifyPath(path);
+
+string SimplifyPath(string path)
+{
+    string[] simplifyPath = path.Split('/').Select(x => x).Where(x => x != "." && x != "").ToArray();
+    Stack stack = new Stack();
+    StringBuilder result = new StringBuilder();
+
+    for (int i = 0; i < simplifyPath.Length; i++)
+    {
+        if (simplifyPath[i] == "..")
+        {
+            if (stack.Count == 0)
+            {
+                continue;
+            }
+
+            stack.Pop();
+            continue;
+        }
+        stack.Push(simplifyPath[i]);
+    }
+
+    while (stack.Count > 0)
+    {
+        result.Insert(0, "/" + stack.Pop());
+    }
+    
+    return result.ToString() == "" ? "/" : result.ToString();
+}
+*/
+#endregion
+
+#region Remove Duplicates from Sorted List
+/*
+//Given the head of a sorted linked list, delete all duplicates such that each element appears only once. Return the linked list sorted as well.
+
+ListNode a = new ListNode(2);
+ListNode b = new ListNode(2,a);
+ListNode c = new ListNode(2,b);
+ListNode d = new ListNode(2,c);
+ListNode e = new ListNode(2,d);
+ListNode f = new ListNode(1,e);
+
+DeleteDuplicates(f);
+
+ListNode DeleteDuplicates(ListNode head)
+{
+    ListNode tail = head;
+    var current = head;
+
+    while (current != null)
+    {
+        if (current.val == tail.val)
+        {
+            if (current.next == null)
+            {
+                tail.next = null;
+            }
+            current = current.next;
+            continue;
+        }
+
+
+        tail.next = current;
+        tail = current;
+        current = current.next;
+    }
+
+    return head;
+}
+
+
+
+public class ListNode
+{
+    public int val;
+    public ListNode next;
+    public ListNode(int val = 0, ListNode next = null)
+    {
+        this.val = val;
+        this.next = next;
+    }
+}
+*/
+#endregion
+
+#region Merge Sorted Array
+/*
+//You are given two integer arrays nums1 and nums2, sorted in non-decreasing order, and two integers m and n, representing the number of elements in nums1 and nums2 respectively.
+// Merge nums1 and nums2 into a single array sorted in non-decreasing order.
+
+int[] nums1 = [0, 0, 3, 0, 0, 0, 0, 0, 0];
+int[] nums2 = [-1, 1, 1, 1, 2, 3];
+int m = 3;
+int n = 6;
+Merge(nums1, m, nums2, n);
+void Merge(int[] nums1, int m, int[] nums2, int n)
+{
+    int i = m - 1;   
+    int j = n - 1;         
+    int k = m + n - 1;     
+
+    while (j >= 0)
+    {
+        if (i >= 0 && nums1[i] > nums2[j])
+        {
+            nums1[k--] = nums1[i--];
+        }
+        else
+        {
+            nums1[k--] = nums2[j--];
+        }
+    }
+}
+*/
+#endregion
+
+#region Binary Tree Inorder Traversal
+/*
+//Given the root of a binary tree, return the inorder traversal of its nodes' values.
+using System.Collections;
+using System.Reflection.Metadata;
+
+var a = new TreeNode(9);
+var b = new TreeNode(8, a);
+var c = new TreeNode(3, null, b);
+var d = new TreeNode(7);
+var e = new TreeNode(6);
+var f = new TreeNode(5, e, d);
+var g = new TreeNode(4);
+var h = new TreeNode(2, g, f);
+var i = new TreeNode(1, h, c);
+IList<int> inorderTraversalList = new List<int>();
+InorderTraversal(i);
+
+IList<int> InorderTraversal(TreeNode root)
+{
+    if (root == null) return inorderTraversalList;
+    InorderTraversal(root.left);
+    inorderTraversalList.Add(root.val);
+    InorderTraversal(root.right);
+    return inorderTraversalList;
+}
+
+//Definition for a binary tree node.
+public class TreeNode
+{
+    public int val;
+    public TreeNode left;
+    public TreeNode right;
+    public TreeNode(int val = 0, TreeNode left = null, TreeNode right = null)
+    {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+*/
+#endregion
+
+#region Same Tree
+/*
+//Given the roots of two binary trees p and q, write a function to check if they are the same or not.
+// Two binary trees are considered the same if they are structurally identical, and the nodes have the same value.
+
+var a = new TreeNode(2);
+var c = new TreeNode(2);
+var b = new TreeNode(1, c);
+
+var d = new TreeNode(3);
+var e = new TreeNode(2);
+var f = new TreeNode(1, null, e);
+IsSameTree(b, f);
+return;
+
+bool IsSameTree(TreeNode p, TreeNode q)
+{
+    if (p == null && q == null) return true;
+    if (p == null || q == null || p.val != q.val) return false;
+    return IsSameTree(p.left, q.left) && IsSameTree(p.right, q.right);
+}
+
+//Definition for a binary tree node.
+public class TreeNode
+{
+    public int val;
+    public TreeNode left;
+    public TreeNode right;
+    public TreeNode(int val = 0, TreeNode left = null, TreeNode right = null)
+    {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+*/
+#endregion
+
+#region Symetric Tree
+/*
+//Given the root of a binary tree, check whether it is a mirror of itself (i.e., symmetric around its center).
+using System.ComponentModel.Design.Serialization;
+
+var a = new TreeNode(3);
+var c = new TreeNode(4);
+var b = new TreeNode(2,c,a);
+var d = new TreeNode(2, a,c);
+var e = new TreeNode(1, d, b);
+IsSymetric(e);
+return;
+
+bool IsSymetric(TreeNode root)
+{
+    return IsMirror(root.left, root.right);
+
+    bool IsMirror(TreeNode left, TreeNode right)
+    {
+        if ((left == null && right != null) || (left != null && right == null)) return false;
+        if (left == null && right == null) return true;
+        if (left.val != right.val) return false;
+        return IsMirror(left.left, right.right) && IsMirror(left.right, right.left);
+    }
+}
+
+//Definition for a binary tree node.
+public class TreeNode
+{
+    public int val;
+    public TreeNode left;
+    public TreeNode right;
+    public TreeNode(int val = 0, TreeNode left = null, TreeNode right = null)
+    {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+*/
+#endregion
+
+#region Maximum depth of binary tree
+/*
+var a = new TreeNode(3);
+var c = new TreeNode(4);
+var b = new TreeNode(2, c, a);
+var d = new TreeNode(2, a, c);
+var e = new TreeNode(1, d, b);
+MaxDepth(e);
+return;
+//DFS, Depth-First Search, LEARN!!!!
+int MaxDepth(TreeNode root)
+{
+    if (root == null) return 0;
+    return 1 + Math.Max(MaxDepth(root.left), MaxDepth(root.right));
+}
+
+//Definition for a binary tree node.
+public class TreeNode
+{
+    public int val;
+    public TreeNode left;
+    public TreeNode right;
+    public TreeNode(int val = 0, TreeNode left = null, TreeNode right = null)
+    {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+*/
+#endregion
+
+#region Convert Sorted Array to Binary Search Tree
+/*
+int[] nums = [-10, -3, 0, 5, 9];
+var result = SortedArrayToBST(nums);
+return;
+
+TreeNode SortedArrayToBST(int[] nums)
+{
+    return CreateTree(nums, 0, nums.Length - 1);
+    TreeNode CreateTree(int[] nums, int start, int end)
+    {
+        if (start > end) return null;
+        int middle = (start + end) / 2;
+        TreeNode node = new TreeNode(nums[middle]);
+        node.left = CreateTree(nums, start, middle - 1);
+        node.right = CreateTree(nums, middle + 1, end);
+        return node;
+    }
+}
+public class TreeNode
+{
+    public int val;
+    public TreeNode left;
+    public TreeNode right;
+    public TreeNode(int val = 0, TreeNode left = null, TreeNode right = null)
+    {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+*/
+#endregion
+
+#region Balanced Binary Tree
+/*
+var a = new TreeNode(4);
+var c = new TreeNode(3,a);
+var b = new TreeNode(2,c);
+var d = new TreeNode(4);
+var e = new TreeNode(3, null, d);
+var f = new TreeNode(2, null, e);
+var g = new TreeNode(1, b, f);
+var isBalanced = true;
+var result = IsBalanced(g);
+return;
+        
+bool IsBalanced(TreeNode root)
+{
+    if (root == null) return isBalanced;
+    Depth(root);
+    return isBalanced;
+
+    int Depth(TreeNode root)
+    {
+        if (root == null) return 0;
+        int left = Depth(root.left);
+        int right = Depth(root.right);
+        if (Math.Abs(left - right) > 1) isBalanced = false;
+        return 1 + Math.Max(left, right);
+    }
+}
+
+public class TreeNode
+{
+    public int val;
+    public TreeNode left;
+    public TreeNode right;
+    public TreeNode(int val = 0, TreeNode left = null, TreeNode right = null)
+    {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+*/
+#endregion
+
+#region Minimal Depth of Binary Tree
+/*
+var a = new TreeNode(7);
+var c = new TreeNode(15, null, a);
+var b = new TreeNode(20, null, c);
+var d = new TreeNode(9, null, b);
+var g = new TreeNode(3, null, d);
+Queue<TreeNode> queue = new Queue<TreeNode>();
+int depth = 1;
+var x = MindDepthRecursive(g);
+return x;
+int MindDepthRecursive(TreeNode root)
+{
+    //Recursive DFS
+    if (root == null) return 0;
+    if (root.left == null) return 1 + MindDepthRecursive(root.right);
+    if (root.right == null) return 1 + MindDepthRecursive(root.left);
+    return 1 + Math.Min(MindDepthRecursive(root.left), MindDepthRecursive(root.right));
+}
+int MinDepth(TreeNode root)
+{
+    //BFS, Breadth-First-Search
+    if (root == null) return 0;
+    queue.Enqueue(root);
+    while (queue.Count != 0)
+    {
+        int length = queue.Count;
+        for (int i = 0; i < length; i++) 
+        {
+            TreeNode node = queue.Dequeue();
+            if (node.left == null && node.right == null)
+            {
+                return depth;
+            }
+            if (node.left != null)
+            {
+                queue.Enqueue(node.left);
+            }
+
+            if (node.right != null)
+            {
+                queue.Enqueue(node.right);
+            }
+        }
+        depth++;
+    }
+    return depth;
+}
+public class TreeNode
+{
+    public int val;
+    public TreeNode left;
+    public TreeNode right;
+    public TreeNode(int val = 0, TreeNode left = null, TreeNode right = null)
+    {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+*/
+#endregion
+
+#region Path Sum
+/*
+var a = new TreeNode(3);
+var c = new TreeNode(2);
+var b = new TreeNode(1, a, c);
+var d = new TreeNode(4);
+var g = new TreeNode(5, b, d);
+int targetSum = 9;
+var x = HasPathSum(g, targetSum);
+return;
+
+bool HasPathSum(TreeNode root, int targetSum)
+{
+    if (root == null) return false;
+    targetSum -= root.val;
+    if (targetSum == 0 && root.left == null && root.right == null) return true;
+    return HasPathSum(root.left, targetSum) || HasPathSum(root.right, targetSum);
+}
+public class TreeNode
+{
+    public int val;
+    public TreeNode left;
+    public TreeNode right;
+    public TreeNode(int val = 0, TreeNode left = null, TreeNode right = null)
+    {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+*/
+#endregion
+
+#region Path Sum II
+/*
+var a = new TreeNode(3);
+var c = new TreeNode(2);
+var b = new TreeNode(1, a, c);
+var d = new TreeNode(4);
+var g = new TreeNode(5, b, d);
+int targetSum = 9;
+IList<int> valid = new List<int>();
+IList<IList<int>> result = new List<IList<int>>();
+var x = PathSum(g, targetSum);
+return;
+
+IList<IList<int>> PathSum(TreeNode root, int targetSum)
+{
+    if (root == null) return result;
+    targetSum -= root.val;
+    valid.Add(root.val);
+    if (targetSum == 0 && root.left == null && root.right == null) result.Add(new List<int>(valid));
+    PathSum(root.left, targetSum);
+    PathSum(root.right, targetSum);
+    valid.RemoveAt(valid.Count - 1);
+    return result;
+}
+public class TreeNode
+{
+    public int val;
+    public TreeNode left;
+    public TreeNode right;
+    public TreeNode(int val = 0, TreeNode left = null, TreeNode right = null)
+    {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+*/
+#endregion
+
+#region Pascals Triangle
+/*
+int numRows = 5;
+IList<IList<int>> result = new List<IList<int>>();
+Generate(numRows);
+IList<IList<int>> Generate(int numRows)
+{
+    for (int i = 0; i < numRows; i++)
+    {
+        IList<int> row = new List<int>();
+        for (int j = 0; j <= i; j++)
+        {
+
+            if (j == 0 || j == i)
+            {
+                row.Add(1);
+            }
+            else
+            {
+                row.Add(result[i - 1][j - 1] + result[i - 1][j]);
+            }
+        }
+        result.Add(row);
+    }
+    return result;
+}
+*/
+#endregion
+
+#region Best Time to Buy and Sell Stock
+/*
+//time-complexity: O(n), we always go the full array, space-complexity O(1), we return only profit
+int[] prices = [1, 2];
+MaxProfit(prices);
+
+int MaxProfit(int[] prices)
+{
+    int sell = 0;
+    int profit = 0;
+
+    for (int i = prices.Length - 1; i >= 1; i--)
+    {
+        if (prices[i] > sell)
+        {
+            sell = prices[i];
+        }
+
+        if (sell - prices[i - 1] > profit)
+        {
+            profit = sell - prices[i - 1];
+        }
+
+    }
+    return profit;
+}
+*/
+#endregion
+
+#region MyRegion
+/*
+string s = ",,,,,,,,,,,,acva";
+bool x = IsPalindrome(s);
+return;
+
+bool IsPalindrome(string s)
+{
+    s = s.ToLower();
+    for (int i = 0, j = s.Length - 1; i < s.Length - 1;)
+    {
+        if (!char.IsAsciiLetterOrDigit(s[i]))
+        {
+            i++;
+            continue;
+        }
+
+        if (!char.IsAsciiLetterOrDigit(s[j]))
+        {
+            j--;
+            continue;
+        }
+        if (s[i] != s[j]) return false;
+        i++;
+        j--;
+    }
+    return true;
+}
+*/
+#endregion
+
+#region Single Number
+/*
+int[] nums = [1, 1, 2, 3, 4, 5, 4, 5, 3, -1, 2];
+SingleNumber(nums);
+
+int SingleNumber(int[] nums)
+{
+    List<int> numsList = new List<int>(nums);
+    for (int i = 0; i < nums.Length; i++)
+    {
+        if (numsList.Count(x => x == nums[i]) > 1)
+        {
+            numsList.RemoveAll(x => x == nums[i]);
+        }
+        else
+        {
+            return numsList[0];
+        }
+    }
+
+    return 0;
+}
+*/
+#endregion
+
+#region Linked List Cycle
+/*
+//TC: O(n) SC: O(1)
+var node1 = new ListNode(4);
+var node2 = new ListNode(0, node1);
+var node3 = new ListNode(2, node2);
+var node8 = new ListNode(3, node3);
+
+var node4 = new ListNode(-4);
+var node5 = new ListNode(0, node4);
+var node6 = new ListNode(2, node5);
+var node7 = new ListNode(3, node6);
+node4.next = node6;
+HasCycle(node7);
+
+bool HasCycle(ListNode head)
+{
+    ListNode hare = head;
+    ListNode tortoise = head;
+    if (head == null) return false;
+    while (hare != null && hare.next != null)
+    {
+        tortoise = tortoise.next;
+        hare = hare.next;
+        hare = hare.next;
+
+        if (hare == tortoise)
+        {
+            return true;
+        }
+    }
+
+    return false;    
+}
+
+public class ListNode
+{
+    public int val;
+    public ListNode next;
+    public ListNode(int val = 0, ListNode next = null)
+    {
+        this.val = val;
+        this.next = next;
+    }
+}
+*/
+#endregion
+
+#region Binary Tree Preorder Traversal
+/*
+var d = new TreeNode(6);
+var e = new TreeNode(5);
+var f = new TreeNode(4, e, d);
+var a = new TreeNode(3);
+var b = new TreeNode(2, a, f);
+var c = new TreeNode(1,b);
+Stack<TreeNode> stack = new Stack<TreeNode>();
+List<int> result = new List<int>();
+var x = PreorderTraversal(c);
+return; 
+
+IList<int> PreorderTraversal(TreeNode root)
+{
+    if (root != null) result.Add(root.val);
+    else return result;
+    if (root.right != null) stack.Push(root.right);
+    if (root.left != null) stack.Push(root.left);
+    if (stack.Count > 0) PreorderTraversal(stack.Pop());
+    return result;
+}
+
+public class TreeNode
+{
+    public int val;
+    public TreeNode left;
+    public TreeNode right;
+    public TreeNode(int val = 0, TreeNode left = null, TreeNode right = null)
+    {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+*/
+#endregion
+
+#region Binary Tree Postorder Traversal
+/*
+var d = new TreeNode(6);
+var e = new TreeNode(5);
+var f = new TreeNode(4, e, d);
+var a = new TreeNode(3);
+var b = new TreeNode(2, a, f);
+var c = new TreeNode(1, b);
+Stack<TreeNode> stack = new Stack<TreeNode>();
+List<int> result = new List<int>();
+TreeNode lastVisited = null;
+var x = PostorderTraversal(c);
+return;
+
+IList<int> PostorderTraversal(TreeNode root)
+{
+    TreeNode current = root;
+    while (stack.Count > 0 || current != null)
+    {
+        if (current != null)
+        {
+            stack.Push(current);
+            current = current.left;
+        }
+        else
+        {
+            TreeNode peekNode = stack.Peek();
+            if (peekNode.right != null && lastVisited != peekNode.right)
+            {
+                current = peekNode.right;
+            }
+            else
+            {
+                result.Add(peekNode.val);
+                lastVisited = stack.Pop();
+            }
+        }
+
+    }
+
+    return result;
+}
+
+public class TreeNode
+{
+    public int val;
+    public TreeNode left;
+    public TreeNode right;
+    public TreeNode(int val = 0, TreeNode left = null, TreeNode right = null)
+    {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+*/
+#endregion
+
+#region Intersection of Two Linked Lists
+/*
+var c3 = new ListNode(5);
+var c2 = new ListNode(4, c3);
+var c1 = new ListNode(8, c2);
+var b3 = new ListNode(1, c1);
+var b2 = new ListNode(6, b3);
+var b1 = new ListNode(5, b2);
+var a2 = new ListNode(1, c1);
+var a1 = new ListNode(4, a2);
+GetIntersectionNode(a1, b1);
+
+ListNode GetIntersectionNode(ListNode headA, ListNode headB)
+{
+    while (headA != null)
+    {
+        var currentHeadB = headB;
+        while (currentHeadB != null)
+        {
+            if (currentHeadB == headA)
+            {
+                return currentHeadB;
+            }
+            currentHeadB = currentHeadB.next;
+        }
+        headA = headA.next;
+    }
+
+    return null;
+}
+
+public class ListNode
+{
+    public int val;
+    public ListNode next;
+    public ListNode(int val = 0, ListNode next = null)
+    {
+        this.val = val;
+        this.next = next;
+    }
+}
+*/
+#endregion
+
+#region Excel Sheet Column Title
+/*
+using System.Numerics;
+
+Dictionary<int, string> set = new Dictionary<int, string>
+{
+    { 1, "A" },
+    { 2, "B" },
+    { 3, "C" },
+    { 4, "D" },
+    { 5, "E" },
+    { 6, "F" },
+    { 7, "G" },
+    { 8, "H" },
+    { 9, "I" },
+    { 10, "J" },
+    { 11, "K" },
+    { 12, "L" },
+    { 13, "M" },
+    { 14, "N" },
+    { 15, "O" },
+    { 16, "P" },
+    { 17, "Q" },
+    { 18, "R" },
+    { 19, "S" },
+    { 20, "T" },
+    { 21, "U" },
+    { 22, "V" },
+    { 23, "W" },
+    { 24, "X" },
+    { 25, "Y" },
+    { 26, "Z" }
+};
+
+string x = ConvertToTitle(2147483647);
+return;
+string ConvertToTitle(int columnNumber)
+{
+    string result = "";
+    while (columnNumber != 0)
+    {
+        columnNumber -= 1;
+        int remainder = columnNumber % 26;
+        result = set[remainder + 1] + result;
+        columnNumber /= 26;
+    }
+    
+    return result;
+}
+*/
+#endregion
+
+#region Majority Element
+/*
+int[] nums = [2, 2, 1, 1, 1, 2, 2];
+Dictionary<int, int> countSet = new Dictionary<int, int>();
+MajorityElement(nums);
+
+int MajorityElement(int[] nums)
+{
+    foreach (int num in nums)
+    {
+        if (countSet.ContainsKey(num))
+        {
+            countSet[num]++;
+            continue;
+        }
+        countSet.Add(num,0);
+    }
+    int maxKey = countSet.Aggregate((x,y) => x.Value > y.Value ? x : y).Key;
+    return maxKey;
+}
+*/
+#endregion
+
+#region Excel Sheet Column Number
+/*
+Dictionary<char, int> excelDictionary = new Dictionary<char, int>
+{
+    {'A', 1},
+    {'B', 2},
+    {'C', 3},
+    {'D', 4},
+    {'E', 5},
+    {'F', 6},
+    {'G', 7},
+    {'H', 8},
+    {'I', 9},
+    {'J', 10},
+    {'K', 11 },
+    {'L', 12},
+    {'M', 13},
+    {'N', 14},
+    {'O', 15},
+    {'P', 16},
+    {'Q', 17},
+    {'R', 18},
+    {'S', 19},
+    {'T', 20},
+    {'U', 21},
+    {'V', 22},
+    {'W', 23},
+    {'X', 24},
+    {'Y', 25},
+    {'Z', 26}
+};
+
+string columnTitle = "XYZ";
+TitleToNumber(columnTitle);
+
+int TitleToNumber(string columnTitle)
+{
+    string columnTitleInverted = new string(columnTitle.Reverse().ToArray());
+    int result = 0;
+    int position = 0;
+
+    foreach (char c in columnTitleInverted)
+    {
+        int positionValue = excelDictionary[c] * (int)Math.Pow(26, position);
+        position++;
+        result += positionValue;
+    }
+
+    return result;
+}
+*/
+#endregion
+
+#region Factorial Trailing Zeroes
+/*
+int n = 1000;
+TrailingZeroes(n);
+
+int TrailingZeroes(int n)
+{
+    int powerOfFive = 1;
+    int result = 0;
+
+    while (Math.Pow(5, powerOfFive) <= n)
+    {
+        int fiveToPowerOfN = (int)Math.Pow(5, powerOfFive);
+        result += n / fiveToPowerOfN;
+        powerOfFive++;
+    }
+
+    return result;
+}
+*/
+#endregion
+
+#region Binary Search Tree Iterator
+
+using System.Net;
+using static BSTIterator;
+
+TreeNode d = new TreeNode(20);
+TreeNode e = new TreeNode(9);
+TreeNode f = new TreeNode(15, e, d);
+TreeNode a = new TreeNode(3);
+TreeNode b = new TreeNode(2, a, f);
+TreeNode c = new TreeNode(7, a, f);
+
+BSTIterator iterator = new BSTIterator(c);
+
+while (iterator.HasNext())
+{
+    Console.WriteLine(iterator.Next());
+}
+
+
+
+public class TreeNode
+{
+    public int val;
+    public TreeNode left;
+    public TreeNode right;
+    public TreeNode(int val = 0, TreeNode left = null, TreeNode right = null)
+    {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+public class BSTIterator
+{
+    private Stack<TreeNode> stack = new Stack<TreeNode>();
+    public BSTIterator(TreeNode root)
+    {
+        Inorder(root);
+    }
+
+    void Inorder(TreeNode root)
+    {
+        while (root != null)
+        {
+            stack.Push(root);
+            root = root.left;
+        }
+    }
+
+    public int Next()
+    {
+        var node = stack.Pop();
+        Inorder(node.right);
+        return node.val;
+    }
+
+    public bool HasNext()
+    {
+        return stack.Count > 0;
+    }
+}
+
+#endregion
 #endregion
